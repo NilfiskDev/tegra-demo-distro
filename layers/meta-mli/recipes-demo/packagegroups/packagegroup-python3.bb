@@ -23,6 +23,7 @@ RDEPENDS:${PN} = "\
     python3-pydantic \
     python3-starlette \
     python3-requests \
+    python3-pyyaml \
     python3-docker \
     python3-socketio \
     python3-pyserial \
