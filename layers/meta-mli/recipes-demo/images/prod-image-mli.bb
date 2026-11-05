@@ -73,6 +73,7 @@ CORE_IMAGE_BASE_INSTALL += " \
     zram \
     libgpiod-tools \
     usbutils \
+    ch340-udev-rules \
     kernel-module-option \
     kernel-module-usb-wwan \
     modprobe-blacklist \
