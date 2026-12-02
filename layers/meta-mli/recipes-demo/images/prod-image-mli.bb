@@ -77,6 +77,7 @@ CORE_IMAGE_BASE_INSTALL += " \
     kernel-module-option \
     kernel-module-usb-wwan \
     modprobe-blacklist \
+    yocto-version-config \
 "
 
 IMAGE_INSTALL += "ffmpeg"
