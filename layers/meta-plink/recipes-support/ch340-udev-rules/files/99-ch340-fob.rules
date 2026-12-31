@@ -1,0 +1,2 @@
+# QinHeng CH340 USB-RS485 adapter used by the FOB device (VID:PID 1a86:7523).
+SUBSYSTEM=="tty", KERNEL=="ttyUSB[0-9]*", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", SYMLINK+="ttyUSBFOB", GROUP="dialout", MODE="0660", ENV{ID_MM_DEVICE_IGNORE}="1"

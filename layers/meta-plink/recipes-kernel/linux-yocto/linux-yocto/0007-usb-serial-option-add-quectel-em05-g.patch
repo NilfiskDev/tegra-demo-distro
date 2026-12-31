@@ -1,0 +1,30 @@
+From: Plink BSP Maintainers <support@plink.local>
+Date: Thu, 5 Nov 2026 12:00:00 +0800
+Subject: [PATCH] usb: serial: option: add Quectel EM05-G 0x0315
+
+The EM05-G also enumerates with USB ID 2c7c:0315. Add a static match so
+loading option binds its serial interfaces without a runtime new_id.
+
+Match only vendor-specific interfaces, leaving CDC MBIM interfaces to
+cdc_mbim. Use the same reserved-interface and ZLP flags as nearby EM05-G
+entries and keep existing device IDs unchanged.
+
+Upstream-Status: Pending
+---
+ drivers/usb/serial/option.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/drivers/usb/serial/option.c b/drivers/usb/serial/option.c
+--- a/drivers/usb/serial/option.c
++++ b/drivers/usb/serial/option.c
+@@ -1203,6 +1203,8 @@ static const struct usb_device_id option_ids[] = {
+ 	  .driver_info = RSVD(6) | ZLP },
+ 	{ USB_DEVICE_INTERFACE_CLASS(QUECTEL_VENDOR_ID, QUECTEL_PRODUCT_EM05G_RS, 0xff),
+ 	  .driver_info = RSVD(6) | ZLP },
++	{ USB_DEVICE_INTERFACE_CLASS(QUECTEL_VENDOR_ID, 0x0315, 0xff), /* EM05-G */
++	  .driver_info = RSVD(6) | ZLP },
+ 	{ USB_DEVICE_INTERFACE_CLASS(QUECTEL_VENDOR_ID, QUECTEL_PRODUCT_EM05G_SG, 0xff),
+ 	  .driver_info = RSVD(6) | ZLP },
+ 	{ USB_DEVICE_AND_INTERFACE_INFO(QUECTEL_VENDOR_ID, QUECTEL_PRODUCT_EM060K, 0xff, 0x00, 0x40) },
+-- 
+2.34.1

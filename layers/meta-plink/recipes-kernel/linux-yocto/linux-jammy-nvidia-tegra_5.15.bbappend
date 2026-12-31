@@ -10,6 +10,8 @@ SRC_URI += "\
     file://0003-realsense-camera-formats-jammy-master.patch \
     file://0004-realsense-metadata-jammy-master.patch \
     file://0005-realsense-powerlinefrequency-control-fix-jammy.patch \
+    file://0006-usb-serial-reserve-high-minors-for-ch341.patch \
+    file://0007-usb-serial-option-add-quectel-em05-g.patch \
     file://firewall.cfg \
     file://intel-realsense.cfg \
 "
