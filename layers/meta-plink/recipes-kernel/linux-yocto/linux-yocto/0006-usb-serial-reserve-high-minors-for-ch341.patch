@@ -1,0 +1,55 @@
+From 87f7a2567fdc047d5506369b66d2611853fce7d2 Mon Sep 17 00:00:00 2001
+From: Plink BSP Maintainers <support@plink.local>
+Date: Tue, 4 Nov 2026 14:00:00 +0000
+Subject: [PATCH] usb: serial: reserve high minors for the FOB CH340
+
+Keep the FOB CH340 adapter out of the low ttyUSB minor range used by the
+EM05-G modem. Existing deployments expect the modem AT interface at
+ttyUSB2.
+
+Start allocation at 256 only for the FOB adapter's exact USB ID. Keep the
+usb_serial_driver layout unchanged so existing USB-serial modules remain
+compatible with the core.
+
+Upstream-Status: Inappropriate [product-specific device numbering]
+---
+ drivers/usb/serial/usb-serial.c | 11 ++++++++++-
+ 1 file changed, 10 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/usb/serial/usb-serial.c b/drivers/usb/serial/usb-serial.c
+index 59f29eab96f4..41d889d0b780 100644
+--- a/drivers/usb/serial/usb-serial.c
++++ b/drivers/usb/serial/usb-serial.c
+@@ -40,6 +40,10 @@
+ #define USB_SERIAL_TTY_MAJOR	188
+ #define USB_SERIAL_TTY_MINORS	512	/* should be enough for a while */
+ 
++#define CH341_FOB_VENDOR_ID	0x1a86
++#define CH341_FOB_PRODUCT_ID	0x7523
++#define CH341_FOB_MINOR_START	256
++
+ /* There is no MODULE_DEVICE_TABLE for usbserial.c.  Instead
+    the MODULE_DEVICE_TABLE declarations in each serial driver
+    cause the "hotplug" program to pull in whatever module is necessary
+@@ -86,13 +90,18 @@ static int allocate_minors(struct usb_serial *serial, int num_ports)
+ 	struct usb_serial_port *port;
+ 	unsigned int i, j;
+ 	int minor;
++	int minor_start = 0;
+ 
+ 	dev_dbg(&serial->interface->dev, "%s %d\n", __func__, num_ports);
+ 
++	if (le16_to_cpu(serial->dev->descriptor.idVendor) == CH341_FOB_VENDOR_ID &&
++	    le16_to_cpu(serial->dev->descriptor.idProduct) == CH341_FOB_PRODUCT_ID)
++		minor_start = CH341_FOB_MINOR_START;
++
+ 	mutex_lock(&table_lock);
+ 	for (i = 0; i < num_ports; ++i) {
+ 		port = serial->port[i];
+-		minor = idr_alloc(&serial_minors, port, 0,
++		minor = idr_alloc(&serial_minors, port, minor_start,
+ 					USB_SERIAL_TTY_MINORS, GFP_KERNEL);
+ 		if (minor < 0)
+ 			goto error;
+-- 
+2.34.1
